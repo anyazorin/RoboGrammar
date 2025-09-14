@@ -1,3 +1,4 @@
+// Rule 0: Create initial robot with head-body-tail structure
 digraph make_robot {
   subgraph L {
     robot [require_label="robot"];
@@ -12,6 +13,7 @@ digraph make_robot {
   }
 }
 
+// Rule 1: Append additional body segment before tail
 digraph append_body {
   subgraph L {
     tail [require_label="tail"];
@@ -26,6 +28,7 @@ digraph append_body {
   }
 }
 
+// Rule 2: Create body segment with asymmetric limb attachments
 digraph make_body_with_legs {
   subgraph L {
     body [require_label="body"];
@@ -39,9 +42,8 @@ digraph make_body_with_legs {
     limb_link_r [label="limb_link"];
     limb_l [label="limb"];
     limb_r [label="limb"];
-    body -> limb_mount_l [type=fixed, offset=0.5, axis_angle="0 1 0 90"];
-    body -> limb_mount_r [type=fixed, offset=0.5, axis_angle="0 1 0 90",
-                          mirror=true];
+    body -> limb_mount_l [type=fixed, offset=0.5, axis_angle="0 1 0 -90"];
+    body -> limb_mount_r [type=fixed, offset=0.5, axis_angle="0 1 0 90"];
     limb_mount_l -> limb_link_l [label="limb_joint"];
     limb_mount_r -> limb_link_r [label="limb_joint"];
     limb_link_l -> limb_l;
@@ -49,6 +51,7 @@ digraph make_body_with_legs {
   }
 }
 
+// Rule 3: Create simple body segment without limbs
 digraph make_body_without_legs {
   subgraph L {
     body [require_label="body"];
@@ -59,6 +62,7 @@ digraph make_body_without_legs {
   }
 }
 
+// Rule 4: Extend limb by adding another link segment
 digraph append_limb_link {
   subgraph L {
     limb [require_label="limb"];
@@ -73,6 +77,7 @@ digraph append_limb_link {
   }
 }
 
+// Rule 5: Terminate limb construction
 digraph end_limb {
   subgraph L {
     limb [require_label="limb"];
@@ -84,6 +89,7 @@ digraph end_limb {
   }
 }
 
+// Rule 6: Terminate tail construction
 digraph end_tail {
   subgraph L {
     tail [require_label="tail"];
@@ -95,6 +101,7 @@ digraph end_tail {
   }
 }
 
+// Rule 7: Terminate head construction
 digraph end_head {
   subgraph L {
     head [require_label="head"];
@@ -106,6 +113,7 @@ digraph end_head {
   }
 }
 
+// Rule 8: Create normal-sized limb link segment
 digraph make_normal_limb_link {
   subgraph L {
     limb_link [require_label="limb_link"];
@@ -116,6 +124,7 @@ digraph make_normal_limb_link {
   }
 }
 
+// Rule 9: Create long limb link segment
 digraph make_long_limb_link {
   subgraph L {
     limb_link [require_label="limb_link"];
@@ -126,6 +135,7 @@ digraph make_long_limb_link {
   }
 }
 
+// Rule 10: Create fixed (rigid) body joint
 digraph make_fixed_body_joint {
   subgraph L {
     parent -> child [require_label="body_joint"];
@@ -136,6 +146,7 @@ digraph make_fixed_body_joint {
   }
 }
 
+// Rule 11: Create roll (X-axis rotation) body joint
 digraph make_roll_body_joint {
   subgraph L {
     parent -> child [require_label="body_joint"];
@@ -146,6 +157,7 @@ digraph make_roll_body_joint {
   }
 }
 
+// Rule 12: Create swing (Y-axis rotation) body joint
 digraph make_swing_body_joint {
   subgraph L {
     parent -> child [require_label="body_joint"];
@@ -156,6 +168,7 @@ digraph make_swing_body_joint {
   }
 }
 
+// Rule 13: Create lift (Z-axis rotation) body joint
 digraph make_lift_body_joint {
   subgraph L {
     parent -> child [require_label="body_joint"];
@@ -166,6 +179,7 @@ digraph make_lift_body_joint {
   }
 }
 
+// Rule 14: Create left-oriented roll limb joint
 digraph make_left_roll_limb_joint {
   subgraph L {
     parent -> child [require_label="limb_joint"];
@@ -176,6 +190,7 @@ digraph make_left_roll_limb_joint {
   }
 }
 
+// Rule 15: Create right-oriented roll limb joint
 digraph make_right_roll_limb_joint {
   subgraph L {
     parent -> child [require_label="limb_joint"];
@@ -186,6 +201,7 @@ digraph make_right_roll_limb_joint {
   }
 }
 
+// Rule 16: Create swing limb joint
 digraph make_swing_limb_joint {
   subgraph L {
     parent -> child [require_label="limb_joint"];
@@ -196,6 +212,7 @@ digraph make_swing_limb_joint {
   }
 }
 
+// Rule 17: Create acute-angled lift limb joint (120 degrees)
 digraph make_acute_lift_limb_joint {
   subgraph L {
     parent -> child [require_label="limb_joint"];
@@ -206,6 +223,7 @@ digraph make_acute_lift_limb_joint {
   }
 }
 
+// Rule 18: Create obtuse-angled lift limb joint (60 degrees)
 digraph make_obtuse_lift_limb_joint {
   subgraph L {
     parent -> child [require_label="limb_joint"];
@@ -216,6 +234,7 @@ digraph make_obtuse_lift_limb_joint {
   }
 }
 
+// Rule 19: Create backward-angled lift limb joint (-60 degrees)
 digraph make_backwards_lift_limb_joint {
   subgraph L {
     parent -> child [require_label="limb_joint"];

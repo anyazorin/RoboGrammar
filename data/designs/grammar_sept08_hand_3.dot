@@ -1,0 +1,172 @@
+// Rule 0: Create initial robot
+digraph make_robot {
+  subgraph L {
+    robot [require_label="robot"];
+  }
+
+  subgraph R {
+    body [label="body"];
+  }
+}
+
+// Rule 1: Create the main cylindrical body - wide and short like a palm
+digraph make_cylindrical_body {
+  subgraph L {
+    body [require_label="body"];
+  }
+
+  subgraph R {
+    body [label="body", shape=cylindery, length=0.05, radius=0.1, density=3.0];
+  }
+}
+
+// Rule 2: Create palm with 5 finger attachment points (compact version)
+digraph make_body_with_fingers {
+  subgraph L {
+    body [require_label="body"];
+  }
+
+  subgraph R {
+    body [shape=cylindery, length=0.05, radius=0.1, density=3.0];
+    finger_1 [label="finger"];
+    finger_2 [label="finger"];
+    finger_3 [label="finger"];
+    finger_4 [label="finger"];
+    finger_5 [label="finger"];
+    body -> finger_1 [type=fixed, offset=0.5, axis_angle="0 1 0 0"];
+    body -> finger_2 [type=fixed, offset=0.5, axis_angle="0 1 0 72"];
+    body -> finger_3 [type=fixed, offset=0.5, axis_angle="0 1 0 144"];
+    body -> finger_4 [type=fixed, offset=0.5, axis_angle="0 1 0 216"];
+    body -> finger_5 [type=fixed, offset=0.5, axis_angle="0 1 0 288"];
+  }
+}
+
+// Rule 3: Add first finger segment (rigid base segment from palm)
+digraph start_finger {
+  subgraph L {
+    finger [require_label="finger"];
+    parent -> finger;
+  }
+
+  subgraph R {
+    finger_base [shape=capsule, length=0.1, radius=0.025];
+    finger_tip [label="finger"];
+    parent -> finger_base [type=fixed];
+    finger_base -> finger_tip;
+  }
+}
+
+// Rule 4: Extend existing finger (add movable joint + segment)
+digraph extend_finger {
+  subgraph L {
+    finger [require_label="finger"];
+    parent -> finger;
+  }
+
+  subgraph R {
+    finger [label="finger"];
+    finger_segment [shape=capsule, length=0.1, radius=0.025];
+    parent -> finger_segment [label="finger_joint"];
+    finger_segment -> finger;
+  }
+}
+
+// Rule 5: Create long finger segment
+digraph make_long_finger_segment {
+  subgraph L {
+    finger_segment [require_label="finger_segment"];
+  }
+
+  subgraph R {
+    finger_segment [shape=capsule, length=0.15, radius=0.025];
+  }
+}
+
+// Rule 6: Create short finger segment
+digraph make_short_finger_segment {
+  subgraph L {
+    finger_segment [require_label="finger_segment"];
+  }
+
+  subgraph R {
+    finger_segment [shape=capsule, length=0.08, radius=0.025];
+  }
+}
+
+// Rule 7: Terminate finger construction
+digraph end_finger {
+  subgraph L {
+    finger [require_label="finger"];
+    parent -> finger;
+  }
+
+  subgraph R {
+    parent;
+  }
+}
+
+// Rule 8: Create swing finger joint (Y-axis rotation)
+digraph make_swing_finger_joint {
+  subgraph L {
+    parent -> child [require_label="finger_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, joint_axis="0 1 0", color="0 0.5 0"];
+  }
+}
+
+// Rule 9: Create roll finger joint (X-axis rotation)
+digraph make_roll_finger_joint {
+  subgraph L {
+    parent -> child [require_label="finger_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, joint_axis="1 0 0"];
+  }
+}
+
+// Rule 10: Create lift finger joint (Z-axis rotation)
+digraph make_lift_finger_joint {
+  subgraph L {
+    parent -> child [require_label="finger_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, joint_axis="0 0 1"];
+  }
+}
+
+// Rule 11: Create acute-angled finger joint (30 degrees)
+digraph make_acute_finger_joint {
+  subgraph L {
+    parent -> child [require_label="finger_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, axis_angle="0 1 0 30", joint_axis="0 1 0"];
+  }
+}
+
+// Rule 12: Create obtuse-angled finger joint (60 degrees)
+digraph make_obtuse_finger_joint {
+  subgraph L {
+    parent -> child [require_label="finger_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, axis_angle="0 1 0 60", joint_axis="0 1 0"];
+  }
+}
+
+// Rule 13: Create fixed finger joint (rigid connection)
+digraph make_fixed_finger_joint {
+  subgraph L {
+    parent -> child [require_label="finger_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=fixed];
+  }
+}

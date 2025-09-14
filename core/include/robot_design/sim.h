@@ -34,6 +34,7 @@ public:
                                 Ref<Matrix4> transform) const = 0;
   virtual void getPropTransform(Index prop_idx,
                                 Ref<Matrix4> transform) const = 0;
+  virtual void getPropVelocity(Index prop_idx, Ref<Vector6> vel) const = 0;
   virtual void getLinkVelocity(Index robot_idx, Index link_idx,
                                Ref<Vector6> vel) const = 0;
   virtual Scalar getLinkMass(Index robot_idx, Index link_idx) const = 0;
@@ -65,6 +66,7 @@ public:
   virtual Scalar getTimeStep() const = 0;
   virtual Vector3 getGravity() const = 0;
   virtual void setGravity(const Ref<const Vector3> &gravity) = 0;
+  virtual void setRobotFixedBase(Index robot_idx, bool fixed) = 0;
   virtual void saveState() = 0;
   virtual void restoreState() = 0;
   virtual void step() = 0;
@@ -125,6 +127,7 @@ public:
                                 Ref<Matrix4> transform) const override;
   virtual void getPropTransform(Index prop_idx,
                                 Ref<Matrix4> transform) const override;
+  virtual void getPropVelocity(Index prop_idx, Ref<Vector6> vel) const override;
   virtual void getLinkVelocity(Index robot_idx, Index link_idx,
                                Ref<Vector6> vel) const override;
   virtual Scalar getLinkMass(Index robot_idx, Index link_idx) const override;
@@ -158,6 +161,7 @@ public:
   virtual Scalar getTimeStep() const override;
   virtual Vector3 getGravity() const override;
   virtual void setGravity(const Ref<const Vector3> &gravity) override;
+  virtual void setRobotFixedBase(Index robot_idx, bool fixed) override;
   virtual void saveState() override;
   virtual void restoreState() override;
   virtual void step() override;

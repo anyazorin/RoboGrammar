@@ -1,0 +1,244 @@
+// Hand-style grammar with single cylindrical body (no head/tail)
+// Wide, short cylinder body with limbs attached to curved surface
+
+// Rule 0: Create initial robot with just a body (no shape yet)
+digraph make_robot {
+  subgraph L {
+    robot [require_label="robot"];
+  }
+
+  subgraph R {
+    body [label="body"];
+  }
+}
+
+// Rule 1: Create the main cylindrical body - wide and short like a palm
+digraph make_cylindrical_body {
+  subgraph L {
+    body [require_label="body"];
+  }
+
+  subgraph R {
+    body [label="body", shape=cylinder, length=0.08, radius=0.06, density=3.0];
+  }
+}
+
+// Rule 2: Attach two limbs to the curved surface of the cylinder (like working grammar)
+digraph make_body_with_two_limbs {
+  subgraph L {
+    body [require_label="body"];
+  }
+
+  subgraph R {
+    body [label="body", shape=cylinder, length=0.08, radius=0.06, density=3.0];
+    limb_mount [shape=capsule, length=0.05, radius=0.02];
+    limb_link [label="limb_link", shape=capsule, length=0.04, radius=0.01];
+    limb [label="limb", shape=capsule, length=0.02, radius=0.008];
+    body -> limb_mount [type=fixed, offset=0.5, axis_angle="0 1 0 90"];
+    body -> limb_mount [type=fixed, offset=0.5, axis_angle="0 1 0 90", mirror=true];
+    limb_mount -> limb_link [label="limb_joint"];
+    limb_link -> limb;
+  }
+}
+
+// Rule 3: Attach four limbs symmetrically around the cylinder
+digraph make_body_with_four_limbs {
+  subgraph L {
+    body [require_label="body"];
+  }
+
+  subgraph R {
+    body [shape=cylinder, length=0.08, radius=0.06, density=3.0];
+    limb_mount_1 [shape=capsule, length=0.05, radius=0.02];
+    limb_mount_2 [shape=capsule, length=0.05, radius=0.02];
+    limb_mount_3 [shape=capsule, length=0.05, radius=0.02];
+    limb_mount_4 [shape=capsule, length=0.05, radius=0.02];
+    limb_link_1 [label="limb_link"];
+    limb_link_2 [label="limb_link"];
+    limb_link_3 [label="limb_link"];
+    limb_link_4 [label="limb_link"];
+    limb_1 [label="limb"];
+    limb_2 [label="limb"];
+    limb_3 [label="limb"];
+    limb_4 [label="limb"];
+    body -> limb_mount_1 [type=fixed, offset=0.5, axis_angle="0 1 0 90"];
+    body -> limb_mount_2 [type=fixed, offset=0.5, axis_angle="0 1 0 90", axis_angle="0 0 1 90"];
+    body -> limb_mount_3 [type=fixed, offset=0.5, axis_angle="0 1 0 90", mirror=true];
+    body -> limb_mount_4 [type=fixed, offset=0.5, axis_angle="0 1 0 90", axis_angle="0 0 1 -90"];
+    limb_mount_1 -> limb_link_1 [label="limb_joint"];
+    limb_mount_2 -> limb_link_2 [label="limb_joint"];
+    limb_mount_3 -> limb_link_3 [label="limb_joint"];
+    limb_mount_4 -> limb_link_4 [label="limb_joint"];
+    limb_link_1 -> limb_1;
+    limb_link_2 -> limb_2;
+    limb_link_3 -> limb_3;
+    limb_link_4 -> limb_4;
+  }
+}
+
+// Rule 4: Attach three limbs asymmetrically like fingers
+digraph make_body_with_three_limbs_finger_like {
+  subgraph L {
+    body [require_label="body"];
+  }
+
+  subgraph R {
+    body [shape=cylinder, length=0.08, radius=0.06, density=3.0];
+    limb_mount_1 [shape=capsule, length=0.05, radius=0.02];
+    limb_mount_2 [shape=capsule, length=0.05, radius=0.02];
+    limb_mount_3 [shape=capsule, length=0.05, radius=0.02];
+    limb_link_1 [label="limb_link"];
+    limb_link_2 [label="limb_link"];
+    limb_link_3 [label="limb_link"];
+    limb_1 [label="limb"];
+    limb_2 [label="limb"];
+    limb_3 [label="limb"];
+    body -> limb_mount_1 [type=fixed, offset=0.5, axis_angle="0 1 0 90"];
+    body -> limb_mount_2 [type=fixed, offset=0.5, axis_angle="0 1 0 90", axis_angle="0 0 1 120"];
+    body -> limb_mount_3 [type=fixed, offset=0.5, axis_angle="0 1 0 90", axis_angle="0 0 1 240"];
+    limb_mount_1 -> limb_link_1 [label="limb_joint"];
+    limb_mount_2 -> limb_link_2 [label="limb_joint"];
+    limb_mount_3 -> limb_link_3 [label="limb_joint"];
+    limb_link_1 -> limb_1;
+    limb_link_2 -> limb_2;
+    limb_link_3 -> limb_3;
+  }
+}
+
+// Rule 5: Create body without any limbs (just the cylinder)
+digraph make_body_without_limbs {
+  subgraph L {
+    body [require_label="body"];
+  }
+
+  subgraph R {
+    body [shape=cylinder, length=0.08, radius=0.06, density=3.0];
+  }
+}
+
+// Rule 6: Extend limb chains by adding more links
+digraph append_limb_link {
+  subgraph L {
+    limb [require_label="limb"];
+    parent -> limb;
+  }
+
+  subgraph R {
+    limb [label="limb"];
+    limb_link [label="limb_link"];
+    parent -> limb_link [label="limb_joint"];
+    limb_link -> limb;
+  }
+}
+
+// Rule 7: Terminate limb construction
+digraph end_limb {
+  subgraph L {
+    limb [require_label="limb"];
+    parent -> limb;
+  }
+
+  subgraph R {
+    parent;
+  }
+}
+
+// Rule 8: Create normal length limb links (finger segments)
+digraph make_normal_limb_link {
+  subgraph L {
+    limb_link [require_label="limb_link"];
+  }
+
+  subgraph R {
+    limb_link [shape=capsule, length=0.06, radius=0.015];
+  }
+}
+
+// Rule 9: Create short limb links
+digraph make_short_limb_link {
+  subgraph L {
+    limb_link [require_label="limb_link"];
+  }
+  subgraph R {
+    limb_link [shape=capsule, length=0.04, radius=0.015];
+  }
+}
+
+// Rule 10: Create long limb links
+digraph make_long_limb_link {
+  subgraph L {
+    limb_link [require_label="limb_link"];
+  }
+
+  subgraph R {
+    limb_link [shape=capsule, length=0.08, radius=0.015];
+  }
+}
+
+// Joint types for limb movement
+
+// Rule 11: Hinge joint for finger bending (roll axis)
+digraph make_roll_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, joint_axis="1 0 0"];
+  }
+}
+
+// Rule 12: Hinge joint for sideways movement
+digraph make_swing_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, joint_axis="0 1 0"];
+  }
+}
+
+// Rule 13: Hinge joint for up/down movement
+digraph make_lift_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, joint_axis="0 0 1"];
+  }
+}
+
+// Rule 14: Angled joints for more natural finger positioning
+digraph make_angled_bend_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, axis_angle="0 1 0 30", joint_axis="1 0 0"];
+  }
+}
+
+// Rule 15: Angled spread joint for finger spreading
+digraph make_angled_spread_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, axis_angle="0 0 1 45", joint_axis="0 1 0"];
+  }
+}
+
+// Rule 16: Fixed joint for rigid connections
+digraph make_fixed_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=fixed];
+  }
+}

@@ -477,3 +477,104 @@ class NewWallTerrainTask(ForwardSpeedTask):
       sim.add_prop(self.wall,
                    [1.5 * i + 0.5, 0.0, i % 2 - 0.5],
                    rd.Quaterniond(1.0, 0.0, 0.0, 0.0))
+
+class ManipulationTask(ABC):
+  """
+  Base class for manipulation tasks where the objective is to manipulate objects
+  rather than locomotion. Designed for hand/gripper robots.
+  """
+  def __init__(self, time_step=1.0/240, discount_factor=0.99, interval=16,
+               horizon=16, episode_len=128, noise_seed=0, force_std=0.0,
+               torque_std=0.0):
+    self.time_step = time_step
+    self.discount_factor = discount_factor
+    self.interval = interval
+    self.horizon = horizon
+    self.episode_len = episode_len
+    self.noise_seed = noise_seed
+    self.force_std = force_std
+    self.torque_std = torque_std
+
+    # Will be set by subclasses
+    self.objective_fn = None
+    
+    # Maximum reasonable result (designs achieving higher results are rejected)
+    self.result_bound = 10.0
+
+  def get_objective_fn(self):
+    return self.objective_fn
+
+  def add_noise(self, sim, time_step_idx):
+    assert sim.get_robot_count() == 1
+    noise_rng = np.random.RandomState(self.noise_seed + time_step_idx)
+    sim.add_link_force_torque(0, 0,
+                              noise_rng.normal(0.0, self.force_std, size=3),
+                              noise_rng.normal(0.0, self.torque_std, size=3))
+
+  @abstractmethod
+  def add_terrain(self, sim):
+    """Add objects and environment setup to simulation"""
+    pass
+
+class InHandRotationTask(ManipulationTask):
+  """
+  Task where the objective is to rotate an object in-hand while minimizing
+  translation. Designed for evaluating hand/gripper dexterity.
+  """
+  
+  def __init__(self, object_type="cube", object_size=0.08, movement_threshold=0.1, **kwargs):
+    super().__init__(**kwargs)
+    
+    self.object_type = object_type
+    self.object_size = object_size
+    self.movement_threshold = movement_threshold  # Max allowed translation
+    
+    # Create the object to manipulate (only BOX and HEIGHTFIELD are supported in RoboGrammar)
+    if object_type == "cube":
+      self.manipulated_object = rd.Prop(rd.PropShape.BOX, 3.0, 0.3, 
+                                      [object_size, object_size, object_size])
+    elif object_type == "small_cube":
+      # Smaller cube for easier manipulation
+      self.manipulated_object = rd.Prop(rd.PropShape.BOX, 1.0, 0.3, 
+                                      [object_size * 0.5, object_size * 0.5, object_size * 0.5])
+    elif object_type == "rectangular":
+      # Rectangular object for asymmetric manipulation
+      self.manipulated_object = rd.Prop(rd.PropShape.BOX, 1.0, 0.3, 
+                                      [object_size * 1.5, object_size * 0.7, object_size])
+    else:
+      raise ValueError(f"Unsupported object type: {object_type}. Supported types: 'cube', 'small_cube', 'rectangular'")
+    
+    # Use custom InHandRotationObjective for measuring object rotation vs translation
+    self.objective_fn = rd.InHandRotationObjective()
+    # Configure rotation reward - now rewards any rotation, not just along specific axis
+    self.objective_fn.rotation_weight = 10.0  # Reward for any rotation (magnitude of angular velocity)
+    self.objective_fn.translation_penalty = 0.1  # Reduced penalty for object translation
+    self.objective_fn.movement_threshold = movement_threshold  # Max allowed object movement from start
+    self.objective_fn.power_weight = 0.0  # No power penalty for now
+    
+    # Store initial object state for distance calculations
+    self.initial_object_pos = None
+    
+
+  def add_terrain(self, sim):
+    """Add the manipulated object to the simulation"""
+    # Remove gravity to prevent the robot from falling (simulates fixed base)
+    # sim.set_gravity([0.0, 0.0, 0.0])
+    
+    # Note: Robot base fixing is handled in viewer.py after robot is added
+    # since add_terrain() is called before add_robot()
+    
+    # Add a minimal floor far below (in case something falls)
+    floor = rd.Prop(rd.PropShape.BOX, 0.0, 0.5, [20.0, 1.0, 10.0])
+    sim.add_prop(floor, [0.0, -2.0, 0.0], rd.Quaterniond(1.0, 0.0, 0.0, 0.0))
+    
+    # Add the object to be manipulated in the robot's palm area
+    # With the new palm positioning, the palm is at origin [0,0,0]
+    # Place object slightly in front of palm where fingers can reach it
+    # Palm cylinder has length=0.06 and radius=0.05, so place object just beyond palm surface
+    object_pos = [0.0, 0.125, 0.0]  # Place in front of palm center
+    sim.add_prop(self.manipulated_object, object_pos, 
+                 rd.Quaterniond(1.0, 0.0, 0.0, 0.0))
+    
+    # Reset initial position tracker
+    self.initial_object_pos = None

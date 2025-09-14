@@ -40,6 +40,11 @@ void initOptim(py::module &m) {
                     const rd::DotProductObjective &,
                     const std::shared_ptr<const rd::ValueEstimator> &,
                     const std::shared_ptr<const rd::InputSampler> &>())
+      .def(py::init<rd::Scalar, rd::Scalar, int, int, int, int, int,
+                    unsigned int, const rd::MakeSimFunction &,
+                    const rd::InHandRotationObjective &,
+                    const std::shared_ptr<const rd::ValueEstimator> &,
+                    const std::shared_ptr<const rd::InputSampler> &>())
       .def("update", &rd::MPPIOptimizer::update,
            py::call_guard<py::gil_scoped_release>())
       .def("advance", &rd::MPPIOptimizer::advance,
@@ -66,4 +71,17 @@ void initOptim(py::module &m) {
       .def_readwrite("base_vel_weight",
                      &rd::DotProductObjective::base_vel_weight_)
       .def_readwrite("power_weight", &rd::DotProductObjective::power_weight_);
+
+  py::class_<rd::InHandRotationObjective>(m, "InHandRotationObjective")
+      .def(py::init<>())
+      .def("__call__", &rd::InHandRotationObjective::operator())
+      .def_readwrite("desired_rotation_axis",
+                     &rd::InHandRotationObjective::desired_rotation_axis_)
+      .def_readwrite("rotation_weight",
+                     &rd::InHandRotationObjective::rotation_weight_)
+      .def_readwrite("translation_penalty",
+                     &rd::InHandRotationObjective::translation_penalty_)
+      .def_readwrite("movement_threshold",
+                     &rd::InHandRotationObjective::movement_threshold_)
+      .def_readwrite("power_weight", &rd::InHandRotationObjective::power_weight_);
 }

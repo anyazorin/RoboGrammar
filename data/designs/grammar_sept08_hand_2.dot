@@ -1,0 +1,215 @@
+// Rule 0: Create initial robot
+digraph make_robot {
+  subgraph L {
+    robot [require_label="robot"];
+  }
+
+  subgraph R {
+    body [label="body"];
+  }
+}
+
+// Rule 1: Create the main cylindrical body - wide and short like a palm
+digraph make_cylindrical_body {
+  subgraph L {
+    body [require_label="body"];
+  }
+
+  subgraph R {
+    body [label="palm_body", shape=cylindery, length=0.05, radius=0.1, density=3.0];
+  }
+}
+
+// Rule 2: Create complete 5-finger hand (NO PLACEHOLDERS)
+digraph make_complete_hand {
+  subgraph L {
+    body [require_label="palm_body"];
+  }
+
+  subgraph R {
+    body [shape=cylindery, length=0.06, radius=0.05, density=3.0];
+    limb_mount_1 [shape=capsule, length=0.07, radius=0.025];
+    limb_mount_2 [shape=capsule, length=0.07, radius=0.025];
+    limb_mount_3 [shape=capsule, length=0.07, radius=0.025];
+    limb_mount_4 [shape=capsule, length=0.07, radius=0.025];
+    limb_mount_5 [shape=capsule, length=0.07, radius=0.025];
+    limb_link_1 [label="limb_link"];
+    limb_link_2 [label="limb_link"];
+    limb_link_3 [label="limb_link"];
+    limb_link_4 [label="limb_link"];
+    limb_link_5 [label="limb_link"];
+    limb_1 [label="limb"];
+    limb_2 [label="limb"];
+    limb_3 [label="limb"];
+    limb_4 [label="limb"];
+    limb_5 [label="limb"];
+    body -> limb_mount_1 [type=fixed, offset=0.5, axis_angle="0 1 0 72"];
+    body -> limb_mount_2 [type=fixed, offset=0.5, axis_angle="0 1 0 144"];
+    body -> limb_mount_3 [type=fixed, offset=0.5, axis_angle="0 1 0 216"];
+    body -> limb_mount_4 [type=fixed, offset=0.5, axis_angle="0 1 0 288"];
+    body -> limb_mount_5 [type=fixed, offset=0.5, axis_angle="0 1 0 0"];
+    limb_mount_1 -> limb_link_1 [label="limb_joint"];
+    limb_mount_2 -> limb_link_2 [label="limb_joint"];
+    limb_mount_3 -> limb_link_3 [label="limb_joint"];
+    limb_mount_4 -> limb_link_4 [label="limb_joint"];
+    limb_mount_5 -> limb_link_5 [label="limb_joint"];
+    limb_link_1 -> limb_1;
+    limb_link_2 -> limb_2;
+    limb_link_3 -> limb_3;
+    limb_link_4 -> limb_4;
+    limb_link_5 -> limb_5;
+  }
+}
+
+
+// Rule 3: Extend limb by adding another link segment
+digraph append_limb_link {
+  subgraph L {
+    limb [require_label="limb"];
+    parent -> limb;
+  }
+
+  subgraph R {
+    limb [label="limb"];
+    limb_link [label="limb_link"];
+    parent -> limb_link [label="limb_joint"];
+    limb_link -> limb;
+  }
+}
+
+// Rule 4: Terminate limb construction
+digraph end_limb {
+  subgraph L {
+    limb [require_label="limb"];
+    parent -> limb;
+  }
+
+  subgraph R {
+    parent;
+  }
+}
+
+
+// Rule 5: Create normal-sized limb link segment
+digraph make_normal_limb_link {
+  subgraph L {
+    limb_link [require_label="limb_link"];
+  }
+
+  subgraph R {
+    limb_link [shape=capsule, length=0.08, radius=0.025];
+  }
+}
+
+// Rule 6: Create long limb link segment
+digraph make_long_limb_link {
+  subgraph L {
+    limb_link [require_label="limb_link"];
+  }
+
+  subgraph R {
+    limb_link [shape=capsule, length=0.12, radius=0.025];
+  }
+}
+
+// Rule 7: Create fixed (rigid) body joint
+digraph make_fixed_body_joint {
+  subgraph L {
+    parent -> child [require_label="body_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=fixed, color="0.5 0.5 0.5"];
+  }
+}
+
+
+// Rule 8: Create left-oriented roll limb joint
+digraph make_left_roll_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, joint_axis="1 0 0", color="1 0 0", limits="-90 90"];
+  }
+}
+
+// Rule 9: Create right-oriented roll limb joint
+digraph make_right_roll_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, joint_axis="1 0 0", color="1 0 0", limits="-90 90"];
+  }
+}
+
+// Rule 10: Create swing limb joint
+digraph make_swing_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, joint_axis="0 1 0", color="0 0.5 0", limits="-45 45"];
+  }
+}
+
+// Rule 11: Create acute-angled lift limb joint (120 degrees)
+digraph make_acute_lift_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, axis_angle="0 0 1 -120", joint_axis="0 0 1", color="0 0 1", limits="-30 90"];
+  }
+}
+
+// Rule 12: Create obtuse-angled lift limb joint (60 degrees)
+digraph make_obtuse_lift_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, axis_angle="0 0 1 -60", joint_axis="0 0 1", color="0 0 1", limits="-30 90"];
+  }
+}
+
+// Rule 13: Create backward-angled lift limb joint (-90 degrees)
+digraph make_backwards_lift_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, axis_angle="0 0 1 -90", joint_axis="0 0 1", color="0 0 1", limits="-30 90"];
+  }
+}
+
+
+// Rule 14: Terminate limb_link directly (creates stub finger)
+digraph end_limb_link {
+  subgraph L {
+    limb_link [require_label="limb_link"];
+    parent -> limb_link;
+  }
+
+  subgraph R {
+    parent;
+  }
+}
+
+// Rule 15: Create simple fixed limb joint (fallback)
+digraph make_simple_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=fixed, color="0.5 0.5 0.5"];
+  }
+}

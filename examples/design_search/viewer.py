@@ -177,6 +177,11 @@ def main():
   # Rotate 180 degrees around the y axis, so the base points to the right
   main_sim.add_robot(robot, robot_init_pos, rd.Quaterniond(0.0, 0.0, 1.0, 0.0))
   robot_idx = main_sim.find_robot_index(robot)
+  
+  # Fix robot base for manipulation tasks
+  if hasattr(task, 'objective_fn') and hasattr(task.objective_fn, 'rotation_weight'):
+    print("Fixing robot base for manipulation task")
+    main_sim.set_robot_fixed_base(robot_idx, True)
 
   camera_params, record_step_indices = view_trajectory(
       main_sim, robot_idx, input_sequence, task)

@@ -20,6 +20,7 @@ void initSim(py::module &m) {
       .def("find_prop_index", &rd::Simulation::findPropIndex)
       .def("get_link_transform", &rd::Simulation::getLinkTransform)
       .def("get_prop_transform", &rd::Simulation::getPropTransform)
+      .def("get_prop_velocity", &rd::Simulation::getPropVelocity)
       .def("get_link_velocity", &rd::Simulation::getLinkVelocity)
       .def("get_link_mass", &rd::Simulation::getLinkMass)
       .def("get_robot_dof_count", &rd::Simulation::getRobotDofCount)
@@ -42,6 +43,7 @@ void initSim(py::module &m) {
       .def("get_time_step", &rd::Simulation::getTimeStep)
       .def("get_gravity", &rd::Simulation::getGravity)
       .def("set_gravity", &rd::Simulation::setGravity)
+      .def("set_robot_fixed_base", &rd::Simulation::setRobotFixedBase)
       .def("save_state", &rd::Simulation::saveState)
       .def("restore_state", &rd::Simulation::restoreState)
       .def("step", &rd::Simulation::step);

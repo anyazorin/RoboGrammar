@@ -11,7 +11,8 @@ void initRobot(py::module &m) {
   py::enum_<rd::LinkShape>(m, "LinkShape")
       .value("NONE", rd::LinkShape::NONE)
       .value("CAPSULE", rd::LinkShape::CAPSULE)
-      .value("CYLINDER", rd::LinkShape::CYLINDER);
+      .value("CYLINDER", rd::LinkShape::CYLINDER)
+      .value("CYLINDERY", rd::LinkShape::CYLINDERY);
 
   py::enum_<rd::JointType>(m, "JointType")
       .value("NONE", rd::JointType::NONE)

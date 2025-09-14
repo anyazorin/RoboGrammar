@@ -240,4 +240,65 @@ Scalar DotProductObjective::operator()(const Simulation &sim) const {
   return reward;
 }
 
+Scalar InHandRotationObjective::operator()(const Simulation &sim) const {
+  Scalar reward = 0.0;
+  
+  // We assume the object to manipulate is the last prop added to the simulation
+  Index prop_count = sim.getPropCount();
+  if (prop_count == 0) {
+    return 0.0;  // No props in simulation
+  }
+  
+  Index object_idx = prop_count - 1;  // Last prop should be our object
+  
+  // Get object transform and velocity
+  Matrix4 object_transform;
+  sim.getPropTransform(object_idx, object_transform);
+  Vector3 object_pos = object_transform.block<3, 1>(0, 3);  // Translation part
+  
+  Vector6 object_vel;
+  sim.getPropVelocity(object_idx, object_vel);
+  Vector3 linear_vel = object_vel.head<3>();    // Linear velocity
+  Vector3 angular_vel = object_vel.tail<3>();   // Angular velocity
+  
+  // Initialize initial position on first call (lazy initialization)
+  if (!initial_pos_set_) {
+    initial_object_pos_ = object_pos;
+    initial_pos_set_ = true;
+  }
+  
+  // Calculate distance moved from initial position
+  Vector3 displacement = object_pos - initial_object_pos_;
+  Scalar moved_distance = displacement.norm();
+  
+  // If object moved too far, return zero reward (like Python version)
+  if (moved_distance > movement_threshold_) {
+    return 0.0;
+  }
+  
+  // Reward rotation only around X and Y axes (exclude Z-axis rotation)
+  Vector3 xy_angular_vel = Vector3(angular_vel[0], angular_vel[1], 0.0);  // Zero out Z component
+  Scalar rotation_magnitude = xy_angular_vel.norm();
+  Scalar rotation_reward = rotation_magnitude * rotation_weight_;
+  
+  // Penalize linear movement (translation)
+  Scalar linear_speed = linear_vel.norm();
+  Scalar translation_penalty_value = linear_speed * translation_penalty_;
+  
+  // Calculate final reward
+  reward = rotation_reward - translation_penalty_value;
+  
+  // Add power consumption penalty if needed
+  if (power_weight_ != 0.0) {
+    for (Index robot_idx = 0; robot_idx < sim.getRobotCount(); ++robot_idx) {
+      int dof_count = sim.getRobotDofCount(robot_idx);
+      VectorX motor_torques(dof_count);
+      sim.getJointMotorTorques(robot_idx, motor_torques);
+      reward += power_weight_ * motor_torques.dot(motor_torques);
+    }
+  }
+  
+  return reward;
+}
+
 } // namespace robot_design

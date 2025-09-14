@@ -1,0 +1,75 @@
+digraph G {
+
+  // ---------- Rule 0: Seed rule ----------
+  // LHS: (empty)  RHS: create a cylindrical body with no head/tail.
+  // View with: RuleViewer grammar_hand_asym.dot 0 rhs
+  subgraph cluster_rule0 {
+    label="rule 0: make_body_cylinder_no_head_tail";
+    // RHS nodes
+    body [shape=cylinder, length=0.15, radius=0.15, density=3.0, label="body (cylinder)"];
+  }
+
+  // ---------- Rule 1: Add a single finger mount anywhere on curved face ----------
+  // LHS: body (cylinder)
+  // RHS: body plus a new finger_mount anchored on the cylinder surface at angle theta
+  // View with: RuleViewer grammar_hand_asym.dot 1 lhs / rhs
+  subgraph cluster_rule1 {
+    label="rule 1: add_finger_mount_anywhere";
+    // LHS pattern
+    body_lhs [shape=cylinder, label="body"];
+    // RHS additions
+    body_rhs [shape=cylinder, label="body"];
+    finger_mount [label="finger_mount", attach_on=curved_surface, theta="?rand_0_2pi"];
+    // Rewrites
+    body_lhs -> body_rhs [style=dotted, label="rewrite"];
+    body_rhs -> finger_mount [label="attach on surface (θ ∈ [0,2π))"];
+  }
+
+  // ---------- Rule 2: Grow a kinematic finger from a mount ----------
+  // LHS: finger_mount
+  // RHS: mount -> finger_link_1 -> finger_link_2 -> fingertip (simple 2-DOF chain example)
+  // You can clone/modify for more DOFs.
+  subgraph cluster_rule2 {
+    label="rule 2: grow_finger_from_mount";
+    // LHS pattern
+    fm_lhs [label="finger_mount"];
+    // RHS
+    fm_rhs [label="finger_mount"];
+    link1 [label="finger_link_1", shape=capsule, length=0.07, radius=0.015, joint="revolute", axis_angle="(0,0,1, ~45deg)"];
+    link2 [label="finger_link_2", shape=capsule, length=0.06, radius=0.012, joint="revolute", axis_angle="(0,1,0, ~60deg)"];
+    fingertip [label="fingertip", shape=cylinder, length=0.01, radius=0.01];
+    // Rewrites
+    fm_lhs -> fm_rhs [style=dotted, label="rewrite"];
+    fm_rhs -> link1;
+    link1 -> link2;
+    link2 -> fingertip;
+  }
+
+  // ---------- Rule 3: (Optional) Add multiple finger mounts ----------
+  // This rule adds N additional finger_mounts with different θ values.
+  // You can apply rule1 repeatedly instead; this is a convenience rule if your system supports expansion factors.
+  subgraph cluster_rule3 {
+    label="rule 3: add_multiple_mounts (optional)";
+    body_lhs2 [shape=cylinder, label="body"];
+    body_rhs2 [shape=cylinder, label="body"];
+    fm1 [label="finger_mount", attach_on=curved_surface, theta="?rand_0_2pi"];
+    fm2 [label="finger_mount", attach_on=curved_surface, theta="?rand_0_2pi"];
+    fm3 [label="finger_mount", attach_on=curved_surface, theta="?rand_0_2pi"];
+    body_lhs2 -> body_rhs2 [style=dotted, label="rewrite"];
+    body_rhs2 -> fm1;
+    body_rhs2 -> fm2;
+    body_rhs2 -> fm3;
+  }
+
+  // ---------- Rule 4: (Optional) Add palm cap or base plate ----------
+  // If you want a flat contact surface somewhere (e.g., for mounting or actuation routing).
+  subgraph cluster_rule4 {
+    label="rule 4: add_palm_cap (optional)";
+    body_lhs3 [shape=cylinder, label="body"];
+    body_rhs3 [shape=cylinder, label="body"];
+    palm_cap [shape=cylinder, label="palm_cap"];
+    body_lhs3 -> body_rhs3 [style=dotted, label="rewrite"];
+    body_rhs3 -> palm_cap [label="attach at one flat end"];
+  }
+
+}

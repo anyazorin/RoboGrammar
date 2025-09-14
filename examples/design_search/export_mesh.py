@@ -243,6 +243,11 @@ def dump_robot(robot_idx, sim, dumper):
             dumper.draw_capsule(link_transform, link.length / 2, link.radius)
         elif link.shape == rd.LinkShape.CYLINDER:
             dumper.draw_cylinder(link_transform, link.length / 2, link.radius)
+        elif link.shape == rd.LinkShape.CYLINDERY:
+            # Rotate cylinder from X-axis to Y-axis orientation
+            rotation_z_90 = rd.Quaterniond.from_axis_angle([0, 0, 1], np.pi/2)
+            rotated_transform = link_transform * rd.Transformd(rotation_z_90, [0, 0, 0])
+            dumper.draw_cylinder(rotated_transform, link.length / 2, link.radius)
         else:
             raise ValueError("Unexpected link shape")
 

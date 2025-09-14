@@ -52,6 +52,10 @@ Index BulletSimulation::addRobot(std::shared_ptr<const Robot> robot,
       col_shape = std::make_shared<btCylinderShapeX>(
           btVector3{0.5 * link.length_, link.radius_, link.radius_});
       break;
+    case LinkShape::CYLINDERY:
+      col_shape = std::make_shared<btCylinderShape>(
+          btVector3{link.radius_, 0.5 * link.length_, link.radius_});
+      break;
     default:
       throw std::runtime_error("Unexpected link shape");
     }
@@ -309,6 +313,12 @@ void BulletSimulation::getPropTransform(Index prop_idx,
   transform = eigenMatrix4FromBullet(rigid_body.getCenterOfMassTransform());
 }
 
+void BulletSimulation::getPropVelocity(Index prop_idx, Ref<Vector6> vel) const {
+  btRigidBody &rigid_body = *prop_wrappers_[prop_idx].rigid_body_;
+  vel.head<3>() = eigenVector3FromBullet(rigid_body.getAngularVelocity());
+  vel.tail<3>() = eigenVector3FromBullet(rigid_body.getLinearVelocity());
+}
+
 void BulletSimulation::getLinkVelocity(Index robot_idx, Index link_idx,
                                        Ref<Vector6> vel) const {
   btMultiBody &multi_body = *robot_wrappers_[robot_idx].multi_body_;
@@ -500,6 +510,35 @@ Vector3 BulletSimulation::getGravity() const {
 
 void BulletSimulation::setGravity(const Ref<const Vector3> &gravity) {
   world_->setGravity(bulletVector3FromEigen(gravity));
+}
+
+void BulletSimulation::setRobotFixedBase(Index robot_idx, bool fixed) {
+  BulletRobotWrapper &wrapper = robot_wrappers_[robot_idx];
+  btMultiBody &multi_body = *wrapper.multi_body_;
+  
+  // Check if the base is already in the desired state
+  if (multi_body.hasFixedBase() == fixed) {
+    return;  // Already in desired state
+  }
+  
+  // Remove the multibody from the world first
+  world_->removeMultiBody(&multi_body);
+  
+  // Remove all constraints (motors) first
+  for (auto &motor : wrapper.motors_) {
+    world_->removeMultiBodyConstraint(motor.get());
+  }
+  
+  // Set the fixed base property
+  multi_body.setFixedBase(fixed);
+  
+  // Re-add the multibody to the world
+  world_->addMultiBody(&multi_body);
+  
+  // Re-add all constraints (motors)
+  for (auto &motor : wrapper.motors_) {
+    world_->addMultiBodyConstraint(motor.get());
+  }
 }
 
 void BulletSimulation::saveState() {

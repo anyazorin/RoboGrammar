@@ -60,16 +60,21 @@ def build_normalized_robot(graph):
   return robot
 
 def presimulate(robot):
-  """Find an initial position that will place the robot on the ground behind the
-  x=0 plane, and check if the robot collides in its initial configuration."""
+  """Find an initial position that will place the robot's palm/base link at a 
+  consistent position, and check if the robot collides in its initial configuration."""
   temp_sim = rd.BulletSimulation()
   temp_sim.add_robot(robot, np.zeros(3), rd.Quaterniond(0.0, 0.0, 1.0, 0.0))
   temp_sim.step()
   robot_idx = temp_sim.find_robot_index(robot)
-  lower = np.zeros(3)
-  upper = np.zeros(3)
-  temp_sim.get_robot_world_aabb(robot_idx, lower, upper)
-  return [-upper[0], -lower[1], 0.0], temp_sim.robot_has_collision(robot_idx)
+  
+  # Get the base link (palm) transform to position it consistently
+  base_transform = np.zeros((4, 4), order='f')
+  temp_sim.get_link_transform(robot_idx, 0, base_transform)
+  base_pos = base_transform[:3, 3]  # Extract position from transform matrix
+  
+  # Position the robot so the palm/base is at origin
+  # Keep the palm at a consistent position for manipulation tasks
+  return [-base_pos[0], -base_pos[1], -base_pos[2]], temp_sim.robot_has_collision(robot_idx)
 
 def simulate(robot, task, opt_seed, thread_count, episode_count=1):
   """Run trajectory optimization for the robot on the given task, and return the
@@ -84,6 +89,12 @@ def simulate(robot, task, opt_seed, thread_count, episode_count=1):
     task.add_terrain(sim)
     # Rotate 180 degrees around the y axis, so the base points to the right
     sim.add_robot(robot, robot_init_pos, rd.Quaterniond(0.0, 0.0, 1.0, 0.0))
+    
+    # Fix robot base for manipulation tasks
+    robot_idx = sim.find_robot_index(robot)
+    if hasattr(task, 'objective_fn') and hasattr(task.objective_fn, 'rotation_weight'):
+      sim.set_robot_fixed_base(robot_idx, True)
+    
     return sim
 
   main_sim = make_sim_fn()
@@ -172,9 +183,22 @@ class RobotDesignEnv(env.Env):
     self.initial_graph = make_initial_graph()
     self.result_cache = dict()
     self.result_cache_hit_count = 0
+    self.latest_opt_seed = 4084208694 # Dummy initial value
 
   @property
   def initial_state(self):
+    # Start from sequence [0,1,2] for hand grammar
+    initial_sequence = [self.rules[0]]
+    initial_graph_state = self.initial_graph
+    for rule in initial_sequence:
+      matches = list(get_applicable_matches(rule, initial_graph_state))
+      if matches:
+        initial_graph_state = rd.apply_rule(rule, initial_graph_state, matches[0])
+      else:
+        # Fallback to empty sequence if [0,1,2] doesn't work
+        return (self.initial_graph, [])
+    return (initial_graph_state, initial_sequence)
+  
     return (self.initial_graph, [])
 
   def get_available_actions(self, state):

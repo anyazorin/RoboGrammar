@@ -117,7 +117,9 @@ class TreeSearch(object):
         # No valid simulation after max_tries tries, block the last node
         # Next loop iteration will select a different node
         last_node.blocked = True
-        print("Blocked node:", [self.env.rules.index(rule) for rule in last_node.state[1]])
+        rule_sequence = [self.env.rules.index(rule) for rule in last_node.state[1]]
+        print("Blocked node:", rule_sequence)
+        print(f"DEBUG: Node blocked at sequence {rule_sequence} after {self.max_tries} tries")
 
     # Backpropagation phase
     for i, state in enumerate(sim_states[:-1]):

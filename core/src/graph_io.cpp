@@ -63,6 +63,8 @@ void updateNodeAttributes(
         node_attrs.shape_ = LinkShape::CAPSULE;
       } else if (value == "cylinder") {
         node_attrs.shape_ = LinkShape::CYLINDER;
+      } else if (value == "cylindery") {
+        node_attrs.shape_ = LinkShape::CYLINDERY;
       } else {
         throw std::runtime_error("Unexpected value \"" + value +
                                  "\" for link_shape");

@@ -1,0 +1,177 @@
+// Hand-style grammar with cylindrical body and no head/tail.
+
+digraph make_robot {
+  subgraph L {
+    robot [require_label="robot"];
+  }
+
+  subgraph R {
+    body [shape=cylinder, length=0.15, radius=0.15];
+  }
+}
+
+digraph make_body_core_cylinder {
+  subgraph L {
+    body [require_label="body"];
+  }
+
+  subgraph R {
+    // Cylindrical hand "palm" / body; no head/tail
+    body [label="body"];
+  }
+}
+
+// Attach two finger mounts at left/right (mirror about body’s sagittal plane)
+digraph make_body_with_fingers_left_right {
+  subgraph L {
+    body [require_label="body"];
+  }
+
+  subgraph R {
+    body [shape=cylinder, length=0.15, radius=0.15];
+    limb_mount_l [shape=capsule, length=0.08, radius=0.02];
+    limb_mount_r [shape=capsule, length=0.08, radius=0.02];
+    limb_link_l [label="limb_link"];
+    limb_link_r [label="limb_link"];
+    limb_l [label="limb"];
+    limb_r [label="limb"];
+    // Place mounts on the curved side: use same axis_angle pattern as before
+    body -> limb_mount_l [type=fixed, offset=0.5, axis_angle="0 1 0 90"];
+    body -> limb_mount_r [type=fixed, offset=0.5, axis_angle="0 1 0 90", mirror=true];
+    limb_mount_l -> limb_link_l [label="limb_joint"];
+    limb_mount_r -> limb_link_r [label="limb_joint"];
+    limb_link_l -> limb_l;
+    limb_link_r -> limb_r;
+  }
+}
+
+// Attach two finger mounts at front/back (orthogonal pair)
+digraph make_body_with_fingers_front_back {
+  subgraph L {
+    body [require_label="body"];
+  }
+
+  subgraph R {
+    body [shape=cylinder, length=0.15, radius=0.15];
+    limb_mount_f [shape=capsule, length=0.08, radius=0.02];
+    limb_mount_b [shape=capsule, length=0.08, radius=0.02];
+    limb_link_f [label="limb_link"];
+    limb_link_b [label="limb_link"];
+    limb_f [label="limb"];
+    limb_b [label="limb"];
+    // Use a different axis to reach another side of the cylinder
+    body -> limb_mount_f [type=fixed, offset=0.5, axis_angle="1 0 0 90"];
+    body -> limb_mount_b [type=fixed, offset=0.5, axis_angle="1 0 0 90", mirror=true];
+    limb_mount_f -> limb_link_f [label="limb_joint"];
+    limb_mount_b -> limb_link_b [label="limb_joint"];
+    limb_link_f -> limb_f;
+    limb_link_b -> limb_b;
+  }
+}
+
+// Keep limb growth and finishing rules identical to your existing grammar
+
+digraph append_limb_link {
+  subgraph L {
+    limb [require_label="limb"];
+    parent -> limb;
+  }
+
+  subgraph R {
+    limb [label="limb"];
+    limb_link [label="limb_link"];
+    parent -> limb_link [label="limb_joint"];
+    limb_link -> limb;
+  }
+}
+
+digraph end_limb {
+  subgraph L {
+    limb [require_label="limb"];
+    parent -> limb;
+  }
+
+  subgraph R {
+    parent;
+  }
+}
+
+digraph make_normal_limb_link {
+  subgraph L {
+    limb_link [require_label="limb_link"];
+  }
+
+  subgraph R {
+    limb_link [shape=capsule, length=0.1, radius=0.025];
+  }
+}
+
+digraph make_long_limb_link {
+  subgraph L {
+    limb_link [require_label="limb_link"];
+  }
+
+  subgraph R {
+    limb_link [shape=capsule, length=0.15, radius=0.025];
+  }
+}
+
+digraph make_left_roll_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, axis_angle="0 1 0 -90", joint_axis="1 0 0"];
+  }
+}
+
+digraph make_right_roll_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, axis_angle="0 1 0 90", joint_axis="1 0 0"];
+  }
+}
+
+digraph make_swing_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, joint_axis="0 1 0", color="0 0.5 0"];
+  }
+}
+
+digraph make_acute_lift_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, axis_angle="0 0 1 120", joint_axis="0 0 1"];
+  }
+}
+
+digraph make_obtuse_lift_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, axis_angle="0 0 1 60", joint_axis="0 0 1"];
+  }
+}
+
+digraph make_backwards_lift_limb_joint {
+  subgraph L {
+    parent -> child [require_label="limb_joint"];
+  }
+
+  subgraph R {
+    parent -> child [type=hinge, axis_angle="0 0 1 -60", joint_axis="0 0 1"];
+  }
+}

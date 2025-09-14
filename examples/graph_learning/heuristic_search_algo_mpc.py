@@ -46,12 +46,13 @@ from states_pool import StatesPool
 # predict without grad
 def predict(V, state):
     global preprocessor
+    device = next(V.parameters()).device  # Get device from model
     adj_matrix_np, features_np, _ = preprocessor.preprocess(state)
     masks_np = np.full(len(features_np), True)
     with torch.no_grad():
-        features = torch.tensor(features_np).unsqueeze(0)
-        adj_matrix = torch.tensor(adj_matrix_np).unsqueeze(0)
-        masks = torch.tensor(masks_np).unsqueeze(0)
+        features = torch.tensor(features_np).unsqueeze(0).to(device)
+        adj_matrix = torch.tensor(adj_matrix_np).unsqueeze(0).to(device)
+        masks = torch.tensor(masks_np).unsqueeze(0).to(device)
         output, _, _ = V(features, adj_matrix, masks)
         return output.item()
 
@@ -71,11 +72,12 @@ def predict_batch(V, states):
         masks_np.append(masks)
 
     with torch.no_grad():
-        adj_matrix = torch.tensor(adj_matrix_np)
-        features = torch.tensor(features_np)
-        masks = torch.tensor(masks_np)
+        device = next(V.parameters()).device  # Get device from model
+        adj_matrix = torch.tensor(adj_matrix_np).to(device)
+        features = torch.tensor(features_np).to(device)
+        masks = torch.tensor(masks_np).to(device)
         output, _, _ = V(features, adj_matrix, masks)
-    return output[:, 0].detach().numpy()
+    return output[:, 0].detach().cpu().numpy()
 
 def select_action(env, V, state, eps):
     available_actions = env.get_available_actions(state)
@@ -160,7 +162,8 @@ def search_algo(args):
     env = RobotGrammarEnv(task, rules, seed = args.seed, mpc_num_processes = args.mpc_num_processes)
 
     # initialize Value function
-    device = 'cpu'
+    device = 'cuda' if torch.cuda.is_available() else 'cpu'
+    print(f"Using device: {device}")
     state = env.reset()
     sample_adj_matrix, sample_features, sample_masks = preprocessor.preprocess(state)
     num_features = sample_features.shape[1]
@@ -367,10 +370,10 @@ def search_algo(args):
                         preprocessor.pad_graph(train_adj_matrix[i], train_features[i], max_nodes)
                     train_masks.append(masks)
 
-                train_adj_matrix_torch = torch.tensor(train_adj_matrix)
-                train_features_torch = torch.tensor(train_features)
-                train_masks_torch = torch.tensor(train_masks)
-                train_reward_torch = torch.tensor(train_reward)
+                train_adj_matrix_torch = torch.tensor(train_adj_matrix).to(device)
+                train_features_torch = torch.tensor(train_features).to(device)
+                train_masks_torch = torch.tensor(train_masks).to(device)
+                train_reward_torch = torch.tensor(train_reward).to(device)
                 
                 optimizer.zero_grad()
                 output, loss_link, loss_entropy = V(train_features_torch, train_adj_matrix_torch, train_masks_torch)

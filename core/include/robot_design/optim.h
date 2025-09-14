@@ -103,4 +103,16 @@ struct DotProductObjective {
   Scalar power_weight_ = 0.0;
 };
 
+struct InHandRotationObjective {
+  Scalar operator()(const Simulation &sim) const;
+
+  Vector3 desired_rotation_axis_ = Vector3(1.0, 0.0, 0.0);  // Deprecated: no longer used, kept for compatibility
+  Scalar rotation_weight_ = 10.0;                           // Reward for X and Y axis rotation only
+  Scalar translation_penalty_ = 2.0;                        // Penalty for linear movement (increased)
+  Scalar movement_threshold_ = 0.05;                        // Max allowed object movement from start
+  Scalar power_weight_ = 0.0;                               // Power consumption penalty
+  mutable Vector3 initial_object_pos_ = Vector3::Zero();    // Initial object position (mutable for lazy init)
+  mutable bool initial_pos_set_ = false;                    // Flag for first call
+};
+
 } // namespace robot_design

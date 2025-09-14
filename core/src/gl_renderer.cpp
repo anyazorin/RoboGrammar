@@ -169,6 +169,16 @@ void GLRenderer::drawOpaque(const Simulation &sim, const Program &program,
         drawCylinder(link_transform.cast<float>(), link.length_ / 2,
                      link.radius_, program, program_state);
         break;
+      case LinkShape::CYLINDERY:
+        {
+          // Rotate cylinder from X-axis to Y-axis orientation
+          Eigen::Matrix4f rotation = Eigen::Matrix4f::Identity();
+          rotation.topLeftCorner<3,3>() = Eigen::AngleAxisf(M_PI/2, Eigen::Vector3f::UnitZ()).toRotationMatrix();
+          Eigen::Matrix4f rotated_transform = link_transform.cast<float>() * rotation;
+          drawCylinder(rotated_transform, link.length_ / 2,
+                       link.radius_, program, program_state);
+        }
+        break;
       default:
         throw std::runtime_error("Unexpected link shape");
       }
